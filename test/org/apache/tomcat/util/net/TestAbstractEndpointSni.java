@@ -103,6 +103,25 @@ public class TestAbstractEndpointSni {
 
 
     /**
+     * Host names are case insensitive. A protocol host name that only differs
+     * in case from the configured host name must not be able to fall back to
+     * the default SSLHostConfig.
+     */
+    @Test
+    public void testHostCaseDoesNotBypassCheck() {
+        AbstractEndpoint<?> endpoint = createEndpoint(true);
+        addSslHostConfig(endpoint, "localhost");
+        addSslHostConfig(endpoint, "foobar");
+
+        Assert.assertFalse(endpoint.checkSni(null, "FOOBAR"));
+        Assert.assertFalse(endpoint.checkSni(null, "FooBar"));
+        Assert.assertFalse(endpoint.checkSni("localhost", "FOOBAR"));
+        Assert.assertFalse(endpoint.checkSni("unknown", "FOOBAR"));
+        Assert.assertTrue(endpoint.checkSni("FOOBAR", "foobar"));
+    }
+
+
+    /**
      * Absolute (trailing period) host names are the same host as the relative
      * form.
      */
