@@ -157,6 +157,17 @@ public class TestStreamSni {
     }
 
 
+    /**
+     * Without an authority the request is mapped to the default host without
+     * any SNI check so an authority is required.
+     */
+    @Test(expected=ConnectionException.class)
+    public void testNoAuthorityIsRejected() throws Exception {
+        Stream stream = startRequest(createHandler("localhost", true, true));
+        stream.receivedEndOfHeaders();
+    }
+
+
     @Test
     public void testAuthorityMatchesSniIsAllowed() throws Exception {
         Stream stream = startRequest(createHandler("localhost", true, true));
